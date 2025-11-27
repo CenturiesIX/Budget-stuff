@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClearMint Ledger</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">ClearMint Ledger</div>
+    <nav>
+      <button class="nav-btn" data-target="dashboard">Dashboard</button>
+      <button class="nav-btn" data-target="transactions">Transactions</button>
+      <button class="nav-btn" data-target="categories">Categories</button>
+      <button class="nav-btn" data-target="reports">Reports</button>
+      <button class="nav-btn" data-target="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dashboard" class="view active">
+      <div class="section-header">
+        <h1>Dashboard</h1>
+        <div class="pill">Monthly Overview</div>
+        <input type="month" id="dashboard-month" aria-label="Select month">
+      </div>
+      <div class="cards-grid">
+        <div class="card"><h3>Total Income</h3><p id="dash-income">-</p></div>
+        <div class="card"><h3>Total Expenses</h3><p id="dash-expense">-</p></div>
+        <div class="card"><h3>Net Balance</h3><p id="dash-net">-</p></div>
+        <div class="card"><h3>Biggest Expense</h3><p id="dash-biggest">-</p></div>
+        <div class="card"><h3>Most Frequent Category</h3><p id="dash-frequent">-</p></div>
+        <div class="card"><h3>Average Daily Spending</h3><p id="dash-average">-</p></div>
+      </div>
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header"><h3>Category Breakdown</h3></div>
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Daily Totals</h3></div>
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="transactions" class="view">
+      <div class="section-header">
+        <h1>Transactions</h1>
+        <div class="pill">Track income & expenses</div>
+      </div>
+      <div class="form-grid">
+        <form id="transaction-form" class="card form-card">
+          <div class="form-row">
+            <label>Type</label>
+            <select name="type" required>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Amount</label>
+            <input name="amount" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <select name="category_id" id="transaction-category"></select>
+          </div>
+          <div class="form-row">
+            <label>Date</label>
+            <input name="date" type="date" required>
+          </div>
+          <div class="form-row">
+            <label>Description</label>
+            <textarea name="description" rows="2"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary">Save</button>
+            <button type="button" id="transaction-cancel" class="ghost">Cancel</button>
+          </div>
+          <input type="hidden" name="id">
+        </form>
+        <div class="card filters">
+          <h3>Filters</h3>
+          <div class="filter-row">
+            <label>Date from</label><input type="date" id="filter-start">
+          </div>
+          <div class="filter-row">
+            <label>Date to</label><input type="date" id="filter-end">
+          </div>
+          <div class="filter-row">
+            <label>Category</label><select id="filter-category"></select>
+          </div>
+          <div class="filter-row">
+            <label>Type</label>
+            <select id="filter-type">
+              <option value="">All</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <label>Sort By</label>
+            <select id="filter-sort">
+              <option value="date">Date</option>
+              <option value="amount">Amount</option>
+              <option value="category">Category</option>
+            </select>
+            <select id="filter-order">
+              <option value="desc">Desc</option>
+              <option value="asc">Asc</option>
+            </select>
+          </div>
+          <button id="apply-filters" class="primary">Apply</button>
+        </div>
+      </div>
+      <div class="card table-card">
+        <div class="table-header">
+          <h3>Recent Transactions</h3>
+        </div>
+        <table id="transaction-table">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th class="numeric">Amount</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="categories" class="view">
+      <div class="section-header">
+        <h1>Categories</h1>
+        <div class="pill">Organize your spending</div>
+      </div>
+      <div class="card form-card">
+        <form id="category-form" class="inline-form">
+          <input type="text" name="name" placeholder="Category name" required>
+          <input type="color" name="color" value="#6fbf73" aria-label="Color">
+          <button type="submit" class="primary">Add Category</button>
+        </form>
+      </div>
+      <div class="card table-card">
+        <table id="category-table">
+          <thead><tr><th>Name</th><th>Color</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reports" class="view">
+      <div class="section-header">
+        <h1>Reports</h1>
+        <div class="pill">Insights & trends</div>
+        <select id="report-year"></select>
+      </div>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Monthly Trend</h3>
+          <canvas id="reportLine"></canvas>
+        </div>
+        <div class="card">
+          <h3>Category Breakdown</h3>
+          <canvas id="reportPie"></canvas>
+        </div>
+        <div class="card">
+          <h3>Highlights</h3>
+          <ul id="report-highlights" class="highlight-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="view">
+      <div class="section-header">
+        <h1>Settings</h1>
+        <div class="pill">Customize your ledger</div>
+      </div>
+      <div class="card form-card">
+        <form id="settings-form" class="settings-grid">
+          <label>Currency Symbol
+            <input type="text" name="currency" maxlength="3" required>
+          </label>
+          <label class="toggle">Animations
+            <input type="checkbox" name="animationsEnabled">
+            <span class="slider"></span>
+          </label>
+          <button type="submit" class="primary">Save</button>
+        </form>
+      </div>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Backup Data</h3>
+          <p>Download JSON backup of your data.</p>
+          <button id="backup-btn" class="primary">Download Backup</button>
+        </div>
+        <div class="card">
+          <h3>Import Data</h3>
+          <input type="file" id="import-file" accept="application/json">
+          <button id="import-btn" class="primary">Import</button>
+        </div>
+        <div class="card danger-card">
+          <h3>Reset</h3>
+          <p>Remove all data and restore defaults.</p>
+          <button id="reset-btn" class="danger">Reset Ledger</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm-modal" class="modal">
+    <div class="modal-content">
+      <h3 id="modal-title">Confirm</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="ghost">Cancel</button>
+        <button id="modal-confirm" class="primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
